@@ -1,39 +1,50 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>India Weather Dashboard</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 <body>
-  <main class="dashboard">
-    <h1>India Weather Dashboard</h1>
-    <p>Check current weather and the five-day forecast for Indian cities.</p>
+  <main class="container">
+    <header>
+      <h1>India Weather Dashboard</h1>
+      <p>Check current weather and a five-day forecast for Indian cities.</p>
+    </header>
 
     <form id="search-form">
-      <label for="city-input">City</label>
+      <label for="city-input">Search for a city</label>
       <div class="search-row">
-        <input id="city-input" type="search" placeholder="e.g. Mumbai" autocomplete="off">
+        <input
+          id="city-input"
+          type="text"
+          placeholder="Enter an Indian city"
+          autocomplete="off"
+        >
         <button type="submit">Search</button>
       </div>
+      <button id="refresh-button" type="button" disabled>
+        Refresh weather
+      </button>
     </form>
 
-    <div class="quick-cities" aria-label="Quick city selection">
+    <section class="quick-cities" aria-label="Quick-select cities">
+      <h2>Popular cities</h2>
       <button type="button" data-city="Mumbai">Mumbai</button>
       <button type="button" data-city="Delhi">Delhi</button>
       <button type="button" data-city="Bengaluru">Bengaluru</button>
       <button type="button" data-city="Chennai">Chennai</button>
       <button type="button" data-city="Kolkata">Kolkata</button>
       <button type="button" data-city="Pune">Pune</button>
-    </div>
+    </section>
 
     <p id="status" role="status" aria-live="polite"></p>
 
-    <section id="weather-card" class="weather-card" aria-label="Weather" hidden>
+    <section id="weather-card" class="weather-card" hidden>
       <h2 id="location"></h2>
-      <p id="temperature" class="temperature"></p>
+      <p id="temperature"></p>
       <p id="condition"></p>
       <p id="humidity"></p>
       <p id="wind"></p>
@@ -43,4 +54,4 @@
     </section>
   </main>
 </body>
-</html>
+</html> 

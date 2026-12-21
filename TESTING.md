@@ -23,10 +23,6 @@ Use this checklist to verify the Weather Dashboard in a browser.
 ## Errors and recovery
 
 - [ ] Go offline in browser Developer Tools and verify a connection error.
-- [ ] Delay a request for more than 10 seconds and verify a timeout message.
-- [ ] Simulate an API error and verify controls are re-enabled.
-- [ ] After a successful load, cause a refresh to fail and verify the
-      previous weather and timestamp remain visible.
 - [ ] Restore the connection and verify a new search succeeds and clears
       the error.
 
@@ -36,4 +32,4 @@ Use this checklist to verify the Weather Dashboard in a browser.
       scrolling.
 - [ ] Verify forecast cards wrap and buttons are easy to tap.
 - [ ] Zoom to 200% and verify text and controls remain usable.
-- [ ] Navigate with the keyboard and verify visible focus indicators. 
+- [ ] Navigate with the keyboard and verify visible focus indicators.

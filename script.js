@@ -47,12 +47,15 @@ async function showWeather(city) {
     if (!geo.results?.length) throw new Error("City not found in India. Please try another name.");
 
     const place = geo.results[0];
-    const forecastParams = new URLSearchParams({
-      latitude: place.latitude,
-      longitude: place.longitude,
-      current: "temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code",
-      wind_speed_unit: "kmh"
-    });
+     const forecastParams = new URLSearchParams({
+  latitude: place.latitude,
+  longitude: place.longitude,
+  current: "temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code",
+  daily: "weather_code,temperature_2m_max,temperature_2m_min",
+  forecast_days: "5",
+  timezone: "auto",
+  wind_speed_unit: "kmh"
+});
     const forecast = await getJson(`https://api.open-meteo.com/v1/forecast?${forecastParams}`);
     if (!forecast.current) throw new Error("Current weather is unavailable. Please try again.");
 
@@ -62,6 +65,32 @@ async function showWeather(city) {
     document.querySelector("#condition").textContent = weatherDescription(weather.weather_code);
     document.querySelector("#humidity").textContent = `Humidity: ${weather.relative_humidity_2m}%`;
     document.querySelector("#wind").textContent = `Wind speed: ${weather.wind_speed_10m} km/h`;
+    const forecastContainer = document.querySelector("#forecast");
+forecastContainer.replaceChildren();
+
+if (forecast.daily?.time?.length) {
+  forecast.daily.time.forEach((date, index) => {
+    const day = document.createElement("div");
+    day.className = "forecast-day";
+
+    const title = document.createElement("strong");
+    title.textContent = new Intl.DateTimeFormat("en-IN", {
+      weekday: "short", day: "numeric", month: "short", timeZone: "UTC"
+    }).format(new Date(`${date}T00:00:00Z`));
+
+    const condition = document.createElement("p");
+    condition.textContent = weatherDescription(forecast.daily.weather_code[index]);
+
+    const temperatures = document.createElement("p");
+    temperatures.textContent =
+      `High: ${forecast.daily.temperature_2m_max[index]} °C · Low: ${forecast.daily.temperature_2m_min[index]} °C`;
+
+    day.append(title, condition, temperatures);
+    forecastContainer.append(day);
+  });
+} else {
+  forecastContainer.textContent = "Five-day forecast unavailable.";
+}
     card.hidden = false;
     status.textContent = "";
   } catch (error) {

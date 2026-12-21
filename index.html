@@ -1,43 +1,56 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>India Weather Dashboard</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
-</head>
-<body>
-  <main class="dashboard">
-    <h1>India Weather Dashboard</h1>
-    <p>Check current weather in Indian cities.</p>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>India Weather Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main class="dashboard">
+      <h1>India Weather Dashboard</h1>
+      <p>Check current weather in Indian cities.</p>
 
-    <form id="search-form">
-      <label for="city-input">City</label>
-      <div class="search-row">
-        <input id="city-input" type="search" placeholder="e.g. Mumbai" autocomplete="off">
-        <button type="submit">Search</button>
+      <form id="search-form">
+        <label for="city-input">City</label>
+        <div class="search-row">
+          <input
+            id="city-input"
+            type="search"
+            placeholder="e.g. Mumbai"
+            autocomplete="off"
+          />
+          <button type="submit">Search</button>
+        </div>
+      </form>
+
+      <div class="quick-cities" aria-label="Quick city selection">
+        <button type="button" data-city="Mumbai">Mumbai</button>
+        <button type="button" data-city="Delhi">Delhi</button>
+        <button type="button" data-city="Bengaluru">Bengaluru</button>
+        <button type="button" data-city="Chennai">Chennai</button>
+        <button type="button" data-city="Kolkata">Kolkata</button>
+        <button type="button" data-city="Pune">Pune</button>
       </div>
-    </form>
 
-    <div class="quick-cities" aria-label="Quick city selection">
-      <button type="button" data-city="Mumbai">Mumbai</button>
-      <button type="button" data-city="Delhi">Delhi</button>
-      <button type="button" data-city="Bengaluru">Bengaluru</button>
-      <button type="button" data-city="Chennai">Chennai</button>
-      <button type="button" data-city="Kolkata">Kolkata</button>
-      <button type="button" data-city="Pune">Pune</button>
-    </div>
+      <p id="status" role="status" aria-live="polite"></p>
 
-    <p id="status" role="status" aria-live="polite"></p>
+      <section
+        id="weather-card"
+        class="weather-card"
+        aria-label="Current weather"
+        hidden
+      >
+        <h2 id="location"></h2>
+        <p id="temperature" class="temperature"></p>
+        <p id="condition"></p>
+        <p id="humidity"></p>
+        <p id="wind"></p>
 
-    <section id="weather-card" class="weather-card" aria-label="Current weather" hidden>
-      <h2 id="location"></h2>
-      <p id="temperature" class="temperature"></p>
-      <p id="condition"></p>
-      <p id="humidity"></p>
-      <p id="wind"></p>
-    </section>
-  </main>
-</body>
+        <h3>Five-day forecast</h3>
+        <div id="forecast" class="forecast"></div>
+      </section>
+    </main>
+  </body>
 </html>

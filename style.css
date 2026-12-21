@@ -58,6 +58,20 @@ button:disabled { opacity: 0.6; cursor: wait; }
 .temperature { margin: 12px 0; font-size: 2.5rem; font-weight: bold; }
 .weather-card p:last-child { margin-bottom: 0; }
 
+.forecast {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.forecast-day {
+  padding: 12px;
+  background: white;
+  border-radius: 8px;
+}
+
+.forecast-day p { margin: 6px 0 0; }
+
 @media (max-width: 400px) {
   body { padding: 12px; }
   .dashboard { margin: 12px auto; padding: 18px; }

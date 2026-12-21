@@ -1,4 +1,6 @@
-* { box-sizing: border-box; }
+ * {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -18,19 +20,33 @@ body {
   box-shadow: 0 8px 24px #17324d1a;
 }
 
-h1 { font-size: 1.8rem; }
-label { display: block; margin-bottom: 8px; font-weight: bold; }
+h1 {
+  font-size: 1.8rem;
+}
 
-.search-row { display: flex; gap: 8px; }
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+}
 
-input, button {
+.search-row {
+  display: flex;
+  gap: 8px;
+}
+
+input,
+button {
   padding: 10px 12px;
   border: 1px solid #a8bed1;
   border-radius: 8px;
   font: inherit;
 }
 
-input { min-width: 0; flex: 1; }
+input {
+  min-width: 0;
+  flex: 1;
+}
 
 button {
   background: #1766ad;
@@ -39,14 +55,33 @@ button {
   cursor: pointer;
 }
 
-button:hover:not(:disabled) { background: #104d85; }
-button:disabled { opacity: 0.6; cursor: wait; }
+button:hover:not(:disabled) {
+  background: #104d85;
+}
 
-.quick-cities { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.quick-cities button { font-size: 0.9rem; }
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
 
-#status { min-height: 1.2em; }
-#status.error { color: #a12626; }
+.quick-cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.quick-cities button {
+  font-size: 0.9rem;
+}
+
+#status {
+  min-height: 1.2em;
+}
+
+#status.error {
+  color: #a12626;
+}
 
 .weather-card {
   padding: 20px;
@@ -54,9 +89,15 @@ button:disabled { opacity: 0.6; cursor: wait; }
   border-radius: 12px;
 }
 
-.weather-card h2 { margin-top: 0; }
-.temperature { margin: 12px 0; font-size: 2.5rem; font-weight: bold; }
-.weather-card p:last-child { margin-bottom: 0; }
+.weather-card h2 {
+  margin-top: 0;
+}
+
+.temperature {
+  margin: 12px 0;
+  font-size: 2.5rem;
+  font-weight: bold;
+}
 
 .forecast {
   display: grid;
@@ -70,9 +111,32 @@ button:disabled { opacity: 0.6; cursor: wait; }
   border-radius: 8px;
 }
 
-.forecast-day p { margin: 6px 0 0; }
+.forecast-day p {
+  margin: 6px 0 0;
+}
+
+.weather-icon {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  margin-right: 6px;
+  color: #1766ad;
+  vertical-align: middle;
+}
+
+.weather-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 
 @media (max-width: 400px) {
-  body { padding: 12px; }
-  .dashboard { margin: 12px auto; padding: 18px; }
+  body {
+    padding: 12px;
+  }
+
+  .dashboard {
+    margin: 12px auto;
+    padding: 18px;
+  }
 }

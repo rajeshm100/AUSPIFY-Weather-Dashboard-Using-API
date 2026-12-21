@@ -1,3 +1,4 @@
+// script.js
 const form = document.querySelector("#search-form");
 const input = document.querySelector("#city-input");
 const status = document.querySelector("#status");
@@ -15,9 +16,37 @@ function weatherDescription(code) {
     71: "Slight snow", 73: "Moderate snow", 75: "Heavy snow", 77: "Snow grains",
     80: "Slight rain showers", 81: "Moderate rain showers", 82: "Violent rain showers",
     85: "Slight snow showers", 86: "Heavy snow showers",
-    95: "Thunderstorm", 96: "Thunderstorm with slight hail", 99: "Thunderstorm with heavy hail"
+    95: "Thunderstorm", 96: "Thunderstorm with slight hail",
+    99: "Thunderstorm with heavy hail"
   };
   return descriptions[code] ?? "Unknown condition";
+}
+
+function weatherIcon(code) {
+  let drawing;
+
+  if (code === 0 || code === 1) {
+    drawing = '<circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/>';
+  } else if (code === 2 || code === 3) {
+    drawing = '<path d="M5 18h14a3 3 0 0 0 0-6h-1a6 6 0 0 0-11-2 4 4 0 0 0-2 8z"/>';
+  } else if (code === 45 || code === 48) {
+    drawing = '<path d="M4 9h16M2 13h20M5 17h14"/>';
+  } else if (code >= 95) {
+    drawing = '<path d="M5 14h14a3 3 0 0 0 0-6h-1a6 6 0 0 0-11-2 4 4 0 0 0-2 8zm8 0-3 5h3l-1 3 4-6h-3z"/>';
+  } else if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+    drawing = '<path d="M5 13h14a3 3 0 0 0 0-6h-1A6 6 0 0 0 7 5a4 4 0 0 0-2 8zm2 4v2m5-2v2m5-2v2"/>';
+  } else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+    drawing = '<path d="M5 13h14a3 3 0 0 0 0-6h-1A6 6 0 0 0 7 5a4 4 0 0 0-2 8zm2 4-1 3m6-3-1 3m6-3-1 3"/>';
+  } else {
+    drawing = '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2l-2 2v1m0 3h.01"/>';
+  }
+
+  const icon = document.createElement("span");
+  icon.className = "weather-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${drawing}</svg>`;
+  return icon;
 }
 
 async function getJson(url) {
@@ -42,55 +71,67 @@ async function showWeather(city) {
   status.textContent = "Loading weather...";
 
   try {
-    const geoParams = new URLSearchParams({ name: city, countryCode: "IN", count: "1" });
+    const geoParams = new URLSearchParams({
+      name: city,
+      countryCode: "IN",
+      count: "1"
+    });
     const geo = await getJson(`https://geocoding-api.open-meteo.com/v1/search?${geoParams}`);
     if (!geo.results?.length) throw new Error("City not found in India. Please try another name.");
 
     const place = geo.results[0];
-     const forecastParams = new URLSearchParams({
-  latitude: place.latitude,
-  longitude: place.longitude,
-  current: "temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code",
-  daily: "weather_code,temperature_2m_max,temperature_2m_min",
-  forecast_days: "5",
-  timezone: "auto",
-  wind_speed_unit: "kmh"
-});
+    const forecastParams = new URLSearchParams({
+      latitude: place.latitude,
+      longitude: place.longitude,
+      current: "temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code",
+      daily: "weather_code,temperature_2m_max,temperature_2m_min",
+      forecast_days: "5",
+      timezone: "auto",
+      wind_speed_unit: "kmh"
+    });
     const forecast = await getJson(`https://api.open-meteo.com/v1/forecast?${forecastParams}`);
     if (!forecast.current) throw new Error("Current weather is unavailable. Please try again.");
 
     const weather = forecast.current;
-    document.querySelector("#location").textContent = [place.name, place.admin1, "India"].filter(Boolean).join(", ");
+    document.querySelector("#location").textContent =
+      [place.name, place.admin1, "India"].filter(Boolean).join(", ");
     document.querySelector("#temperature").textContent = `${weather.temperature_2m} °C`;
-    document.querySelector("#condition").textContent = weatherDescription(weather.weather_code);
+
+    document.querySelector("#condition").replaceChildren(
+      weatherIcon(weather.weather_code),
+      document.createTextNode(weatherDescription(weather.weather_code))
+    );
     document.querySelector("#humidity").textContent = `Humidity: ${weather.relative_humidity_2m}%`;
     document.querySelector("#wind").textContent = `Wind speed: ${weather.wind_speed_10m} km/h`;
+
     const forecastContainer = document.querySelector("#forecast");
-forecastContainer.replaceChildren();
+    forecastContainer.replaceChildren();
 
-if (forecast.daily?.time?.length) {
-  forecast.daily.time.forEach((date, index) => {
-    const day = document.createElement("div");
-    day.className = "forecast-day";
+    if (forecast.daily?.time?.length) {
+      forecast.daily.time.forEach((date, index) => {
+        const day = document.createElement("div");
+        day.className = "forecast-day";
 
-    const title = document.createElement("strong");
-    title.textContent = new Intl.DateTimeFormat("en-IN", {
-      weekday: "short", day: "numeric", month: "short", timeZone: "UTC"
-    }).format(new Date(`${date}T00:00:00Z`));
+        const title = document.createElement("strong");
+        title.textContent = new Intl.DateTimeFormat("en-IN", {
+          weekday: "short", day: "numeric", month: "short", timeZone: "UTC"
+        }).format(new Date(`${date}T00:00:00Z`));
 
-    const condition = document.createElement("p");
-    condition.textContent = weatherDescription(forecast.daily.weather_code[index]);
+        const condition = document.createElement("p");
+        const code = forecast.daily.weather_code[index];
+        condition.append(weatherIcon(code), document.createTextNode(weatherDescription(code)));
 
-    const temperatures = document.createElement("p");
-    temperatures.textContent =
-      `High: ${forecast.daily.temperature_2m_max[index]} °C · Low: ${forecast.daily.temperature_2m_min[index]} °C`;
+        const temperatures = document.createElement("p");
+        temperatures.textContent =
+          `High: ${forecast.daily.temperature_2m_max[index]} °C · Low: ${forecast.daily.temperature_2m_min[index]} °C`;
 
-    day.append(title, condition, temperatures);
-    forecastContainer.append(day);
-  });
-} else {
-  forecastContainer.textContent = "Five-day forecast unavailable.";
-}
+        day.append(title, condition, temperatures);
+        forecastContainer.append(day);
+      });
+    } else {
+      forecastContainer.textContent = "Five-day forecast unavailable.";
+    }
+
     card.hidden = false;
     status.textContent = "";
   } catch (error) {
@@ -114,4 +155,4 @@ document.querySelectorAll("[data-city]").forEach(button => {
     input.value = button.dataset.city;
     showWeather(input.value);
   });
-});
+}); 

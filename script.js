@@ -1,0 +1,88 @@
+const form = document.querySelector("#search-form");
+const input = document.querySelector("#city-input");
+const status = document.querySelector("#status");
+const card = document.querySelector("#weather-card");
+const buttons = document.querySelectorAll("button");
+
+function weatherDescription(code) {
+  const descriptions = {
+    0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+    45: "Fog", 48: "Depositing rime fog",
+    51: "Light drizzle", 53: "Moderate drizzle", 55: "Dense drizzle",
+    56: "Light freezing drizzle", 57: "Dense freezing drizzle",
+    61: "Slight rain", 63: "Moderate rain", 65: "Heavy rain",
+    66: "Light freezing rain", 67: "Heavy freezing rain",
+    71: "Slight snow", 73: "Moderate snow", 75: "Heavy snow", 77: "Snow grains",
+    80: "Slight rain showers", 81: "Moderate rain showers", 82: "Violent rain showers",
+    85: "Slight snow showers", 86: "Heavy snow showers",
+    95: "Thunderstorm", 96: "Thunderstorm with slight hail", 99: "Thunderstorm with heavy hail"
+  };
+  return descriptions[code] ?? "Unknown condition";
+}
+
+async function getJson(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Weather service error (${response.status}).`);
+  return response.json();
+}
+
+async function showWeather(city) {
+  city = city.trim();
+  status.classList.remove("error");
+  card.hidden = true;
+
+  if (!city) {
+    status.textContent = "Please enter an Indian city.";
+    input.focus();
+    return;
+  }
+
+  buttons.forEach(button => button.disabled = true);
+  input.disabled = true;
+  status.textContent = "Loading weather...";
+
+  try {
+    const geoParams = new URLSearchParams({ name: city, countryCode: "IN", count: "1" });
+    const geo = await getJson(`https://geocoding-api.open-meteo.com/v1/search?${geoParams}`);
+    if (!geo.results?.length) throw new Error("City not found in India. Please try another name.");
+
+    const place = geo.results[0];
+    const forecastParams = new URLSearchParams({
+      latitude: place.latitude,
+      longitude: place.longitude,
+      current: "temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code",
+      wind_speed_unit: "kmh"
+    });
+    const forecast = await getJson(`https://api.open-meteo.com/v1/forecast?${forecastParams}`);
+    if (!forecast.current) throw new Error("Current weather is unavailable. Please try again.");
+
+    const weather = forecast.current;
+    document.querySelector("#location").textContent = [place.name, place.admin1, "India"].filter(Boolean).join(", ");
+    document.querySelector("#temperature").textContent = `${weather.temperature_2m} °C`;
+    document.querySelector("#condition").textContent = weatherDescription(weather.weather_code);
+    document.querySelector("#humidity").textContent = `Humidity: ${weather.relative_humidity_2m}%`;
+    document.querySelector("#wind").textContent = `Wind speed: ${weather.wind_speed_10m} km/h`;
+    card.hidden = false;
+    status.textContent = "";
+  } catch (error) {
+    status.textContent = error instanceof TypeError
+      ? "Could not connect to the weather service. Check your connection and try again."
+      : error.message;
+    status.classList.add("error");
+  } finally {
+    buttons.forEach(button => button.disabled = false);
+    input.disabled = false;
+  }
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  showWeather(input.value);
+});
+
+document.querySelectorAll("[data-city]").forEach(button => {
+  button.addEventListener("click", () => {
+    input.value = button.dataset.city;
+    showWeather(input.value);
+  });
+});

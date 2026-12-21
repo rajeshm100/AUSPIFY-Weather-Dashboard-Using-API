@@ -171,6 +171,16 @@ button:focus-visible {
   height: 100%;
 }
 
+#last-updated {
+  margin: 8px 0 0;
+  color: #435b6d;
+  font-size: 0.9rem;
+}
+
+#last-updated:empty {
+  display: none;
+}
+
 @media (max-width: 480px) {
   body {
     padding: 16px;

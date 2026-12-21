@@ -113,14 +113,13 @@ function renderForecast(daily) {
     daily?.temperature_2m_min
   ];
 
-  if (
-    !fields.every(Array.isArray) ||
-    daily.time.length === 0 ||
-    !fields.every(field => field.length === daily.time.length)
-  ) {
-    container.textContent = "Five-day forecast unavailable.";
-    return;
-  }
+   if (
+  !fields.every(Array.isArray) ||
+  !fields.every(field => field.length === 5)
+) {
+  container.textContent = "Five-day forecast unavailable.";
+  return;
+}
 
   daily.time.forEach((date, index) => {
     const day = document.createElement("div");
